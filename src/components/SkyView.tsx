@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import * as Astronomy from 'astronomy-engine';
 import { brightStars, getSolarSystemBodies } from '../astronomy/ephemeris';
 
 type Props = { date: Date; latitude: number; longitude: number; azimuth: number; altitude: number; onSelect: (name: string) => void };
@@ -20,7 +21,7 @@ export default function SkyView({ date, latitude, longitude, azimuth, altitude, 
     // Milky Way visual band (illustrative sky texture, not a calibrated survey map).
     ctx.save(); ctx.globalAlpha = 0.13; ctx.strokeStyle = '#9db9df'; ctx.lineWidth = h * 0.12; ctx.beginPath(); ctx.ellipse(w * 0.55, h * 0.48, w * 0.65, h * 0.18, -0.45, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     const observer = { latitude, longitude };
-    const sidereal = ((date.getTime() / 86164090 * 360 + longitude) % 360 + 360) % 360;
+    const sidereal = ((Astronomy.SiderealTime(date) * 15 + longitude) % 360 + 360) % 360;
     for (const star of brightStars) {
       const hourAngle = (sidereal - star.ra + 360) % 360;
       const H = hourAngle * Math.PI / 180, dec = star.dec * Math.PI / 180, lat = observer.latitude * Math.PI / 180;
