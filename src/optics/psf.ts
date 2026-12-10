@@ -12,10 +12,13 @@ export function calculatePSF(opd: Float32Array, size: number, wavelengthNm = 550
   }
   fft2d(re, im, size);
   const intensity = new Float32Array(size * size);
-  let peak = 0, total = 0;
-  for (let i = 0; i < intensity.length; i++) {
-    intensity[i] = re[i] * re[i] + im[i] * im[i];
-    peak = Math.max(peak, intensity[i]); total += intensity[i];
+  let peak = 0;
+  // fftshift: move the zero-frequency peak from the array corner to the image center.
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const source = y * size + x;
+    const target = ((y + size / 2) % size) * size + ((x + size / 2) % size);
+    intensity[target] = re[source] * re[source] + im[source] * im[source];
+    peak = Math.max(peak, intensity[target]);
   }
   return { size, intensity, peak, strehl: 0 };
 }
